@@ -9,6 +9,7 @@
     "https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js";
 
   let promessaPyodide = null;
+  let criarEspacoDeNomes = null;
 
   // O Pyodide nao liga input() a window.prompt() por padrao, e o mecanismo
   // de stdin do proprio Pyodide nao repassa a mensagem do input() para a
@@ -19,7 +20,14 @@
   // (Cancelar) vira EOFError, tratado como mensagem amigavel em
   // executarCodigo(). Isso so precisa ser configurado uma vez por
   // instancia do Pyodide, nao a cada clique em "Executar".
-  function configurarEntradaPersonalizada(pyodide) {
+  //
+  // Aqui tambem definimos o helper que cria o espaco de nomes isolado de
+  // cada execucao (ver executarCodigo). Repare que "_entrada_personalizada"
+  // continua morando aqui, no espaco de nomes global do Pyodide: e dai que
+  // ela resolve o "pedir_entrada_do_usuario", nao do espaco de nomes do
+  // codigo do aluno. Por isso o input() continua funcionando mesmo com o
+  // codigo do aluno rodando isolado.
+  function configurarAmbientePython(pyodide) {
     pyodide.runPython(`
 import builtins
 
@@ -29,8 +37,16 @@ def _entrada_personalizada(mensagem=""):
         raise EOFError("Execucao cancelada.")
     return resposta
 
+
+def _criar_espaco_de_nomes():
+    """Devolve um dicionario vazio, para um editor rodar isolado dos outros."""
+    return {}
+
+
 builtins.input = _entrada_personalizada
 `);
+
+    criarEspacoDeNomes = pyodide.globals.get("_criar_espaco_de_nomes");
   }
 
   function carregarPyodide() {
@@ -45,7 +61,7 @@ builtins.input = _entrada_personalizada
         window
           .loadPyodide()
           .then(function (pyodide) {
-            configurarEntradaPersonalizada(pyodide);
+            configurarAmbientePython(pyodide);
             resolve(pyodide);
           })
           .catch(reject);
@@ -91,8 +107,15 @@ builtins.input = _entrada_personalizada
       return resposta;
     });
 
+    // Cada execucao roda em um espaco de nomes limpo, criado aqui e
+    // descartado no fim. Assim uma classe ou funcao definida no editor de um
+    // exercicio nao continua existindo no editor de outro exercicio da mesma
+    // pagina: sem isso, o aluno poderia esquecer de definir a classe e o
+    // codigo funcionaria de todo jeito, por sobra do exercicio anterior.
+    const espacoDeNomes = criarEspacoDeNomes();
+
     try {
-      await pyodide.runPythonAsync(codigo);
+      await pyodide.runPythonAsync(codigo, { globals: espacoDeNomes });
       areaDeSaida.textContent =
         saida || "(o programa rodou sem imprimir nada na tela)";
     } catch (erro) {
@@ -102,6 +125,8 @@ builtins.input = _entrada_personalizada
       } else {
         areaDeSaida.textContent = saida + mensagemErro;
       }
+    } finally {
+      espacoDeNomes.destroy();
     }
   }
 
