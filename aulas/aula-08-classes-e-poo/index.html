@@ -1,0 +1,1213 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aula 8 — Introdução a classes e POO | Curso de Python</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="../../estilos/estilo-principal.css" />
+</head>
+<body>
+  <a class="link-pular-conteudo" href="#conteudo-principal">Pular para o conteúdo</a>
+
+  <header class="cabecalho-do-site">
+    <a class="cabecalho-do-site__nome-do-curso" href="../../index.html">
+      Introdução à Programação com Python: Lógica, Jogos e Acessibilidade
+    </a>
+    <nav class="navegacao-principal" aria-label="Navegação principal">
+      <a href="../../index.html">Página inicial</a>
+    </nav>
+  </header>
+
+  <main id="conteudo-principal">
+    <h1>Aula 8 — Introdução a classes e POO</h1>
+
+    <section aria-labelledby="titulo-objetivos">
+      <h2 id="titulo-objetivos">Objetivos</h2>
+      <ul>
+        <li>Entender o que são classes e objetos.</li>
+        <li>Criar uma classe com <code>__init__</code>.</li>
+        <li>Definir atributos e métodos.</li>
+        <li>Criar vários objetos a partir da mesma classe.</li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="titulo-pilula">
+      <h2 id="titulo-pilula">Pílula da aula — o que é "open source"</h2>
+      <p>
+        O Python que vocês instalaram e o pygame-ce que vamos usar a partir
+        da próxima aula são projetos de código aberto: qualquer pessoa pode
+        ler o código, usar de graça, apontar erros e propor melhorias.
+      </p>
+      <p>
+        O pygame-ce existe justamente por isso. Quando o pygame original
+        parou de acompanhar as versões novas do Python, a comunidade pegou o
+        código e seguiu mantendo — o "ce" do nome é de
+        <em>community edition</em>, edição da comunidade.
+      </p>
+      <p>
+        Código aberto é também o motivo de vocês poderem publicar os
+        próprios projetos no GitHub e alguém do outro lado do mundo poder
+        aprender com eles.
+      </p>
+    </section>
+
+    <section aria-labelledby="titulo-o-que-vamos-ver">
+      <h2 id="titulo-o-que-vamos-ver">O que vamos ver</h2>
+      <ul>
+        <li>
+          A classe como forma de bolo e o objeto como o bolo: a classe
+          descreve como é; o objeto é uma coisa concreta feita a partir
+          dela.
+        </li>
+        <li>
+          <code>class</code> e a convenção PascalCase para o nome.
+        </li>
+        <li>
+          O método <code>__init__</code>, que roda sozinho na hora de criar
+          o objeto.
+        </li>
+        <li>
+          O <code>self</code>: por que ele aparece em toda definição de
+          método e por que você não o passa na hora de chamar.
+        </li>
+        <li>
+          Atributos (<code>self.vida</code>) como as características do
+          objeto.
+        </li>
+        <li>Métodos como as ações que ele sabe fazer.</li>
+        <li>Criar vários objetos independentes da mesma classe.</li>
+      </ul>
+    </section>
+
+    <section
+      class="bloco-ficou-travado"
+      aria-labelledby="titulo-ficou-travado"
+    >
+      <h2 id="titulo-ficou-travado">Ficou travado?</h2>
+      <p>Seis erros que pegam quase todo mundo nesta aula:</p>
+      <ol>
+        <li>
+          <strong><code>TypeError: __init__() missing 1 required positional
+          argument</code>.</strong> Você criou o objeto sem passar todos os
+          dados que o <code>__init__</code> pede.
+        </li>
+        <li>
+          <strong><code>NameError</code>, ou
+          <code>AttributeError: 'Heroi' object has no attribute
+          'vida'</code>.</strong> Faltou o <code>self.</code> na hora de
+          guardar o atributo dentro do <code>__init__</code>. Sem
+          <code>self.</code>, a variável morre quando o
+          <code>__init__</code> termina.
+        </li>
+        <li>
+          <strong>Esqueci o <code>self</code> na definição do
+          método.</strong> Dá
+          <code>TypeError: metodo() takes 0 positional arguments but 1 was
+          given</code>. Todo método leva <code>self</code> como primeiro
+          parâmetro na definição, e nenhum <code>self</code> na chamada.
+        </li>
+        <li>
+          <strong>Mudei o atributo de um objeto e o outro mudou
+          junto.</strong> Quase sempre é sinal de que você criou só um
+          objeto e deu dois nomes a ele. Confira se chamou a classe duas
+          vezes.
+        </li>
+        <li>
+          <strong><code>__init__</code> com um underscore só de cada
+          lado.</strong> Precisa ser dois antes e dois depois:
+          <code>__init__</code>. Com um só, o Python não reconhece e o
+          método nunca roda sozinho.
+        </li>
+        <li>
+          <strong><code>IndentationError</code>.</strong> Os métodos ficam
+          indentados dentro da classe (4 espaços), e o corpo de cada método
+          leva mais 4 — total de 8.
+        </li>
+      </ol>
+    </section>
+
+    <section aria-labelledby="titulo-exercicios-essenciais">
+      <h2 id="titulo-exercicios-essenciais">Exercícios essenciais</h2>
+      <p>
+        Três exercícios que cobrem o coração da aula, construindo a mesma
+        classe <code>Heroi</code> por etapas. Quem fizer só estes já revisou
+        o essencial.
+      </p>
+
+      <section aria-labelledby="titulo-exercicio-primeira-classe">
+        <h3 id="titulo-exercicio-primeira-classe">
+          Exercício 1 — Sua primeira classe
+        </h3>
+        <p class="metadados-do-exercicio">
+          <span class="etiqueta-nivel etiqueta-nivel--essencial">ESSENCIAL</span>
+          · <code>class</code> + <code>__init__</code> · arquivo sugerido:
+          <span class="arquivo-sugerido">exercicio_01_minha_primeira_classe.py</span>
+        </p>
+        <p>
+          Crie a classe <code>Heroi</code> com
+          <code>__init__(self, nome, classe, vida)</code>, guardando os três
+          como atributos, e um método <code>apresentar(self)</code> que
+          imprime a ficha em frases completas, uma informação por linha.
+          Crie um herói e chame o método.
+        </p>
+
+        <p><strong>Exemplo de execução:</strong></p>
+        <pre><code>Eu sou Arya, da classe ladina.
+Tenho 80 pontos de vida.</code></pre>
+
+        <details class="dica">
+          <summary>Ver dica</summary>
+          <p>
+            Dentro do <code>__init__</code>, guardar é
+            <code>self.nome = nome</code>. Sem o <code>self.</code>, o valor
+            some assim que o <code>__init__</code> termina.
+          </p>
+        </details>
+
+        <div class="editor-python" data-editor-python>
+          <label for="codigo-primeira-classe">Seu código:</label>
+          <textarea id="codigo-primeira-classe" class="editor-python__codigo" rows="18">class Heroi:
+    """Representa um personagem jogável do nosso jogo."""
+
+    def __init__(self, nome, classe, vida):
+        self.nome = nome
+        self.classe = classe
+        self.vida = vida
+
+    def apresentar(self):
+        print("Eu sou " + self.nome + ", da classe " + self.classe + ".")
+        # Imprima também quantos pontos de vida o herói tem,
+        # em outra linha e em frase completa.
+
+
+arya = Heroi("Arya", "ladina", 80)
+arya.apresentar()</textarea>
+          <button type="button" class="editor-python__executar">▶ Executar</button>
+          <div class="editor-python__saida" aria-live="polite"></div>
+        </div>
+
+        <p class="bloco-feedback" data-assunto="Aula 08 - Exercicio Sua Primeira Classe">
+          Alguma dúvida ou quer comentar sobre este exercício?
+          <a class="bloco-feedback__link" href="#">Envie um e-mail</a>
+          (no assunto que abrir, acrescente seu nome depois do nome do
+          exercício) — ou copie o endereço diretamente:
+          <strong class="bloco-feedback__endereco"></strong>
+        </p>
+      </section>
+
+      <section aria-labelledby="titulo-exercicio-metodos-que-mudam">
+        <h3 id="titulo-exercicio-metodos-que-mudam">
+          Exercício 2 — Métodos que mudam o objeto
+        </h3>
+        <p class="metadados-do-exercicio">
+          <span class="etiqueta-nivel etiqueta-nivel--essencial">ESSENCIAL</span>
+          · métodos + estado · arquivo sugerido:
+          <span class="arquivo-sugerido">exercicio_02_metodos_que_mudam.py</span>
+        </p>
+        <p>
+          Na mesma classe, acrescente
+          <code>receber_dano(self, quantidade)</code> e
+          <code>curar(self, quantidade)</code>, que alteram
+          <code>self.vida</code>. O dano não pode deixar a vida abaixo de
+          zero, e a cura não pode passar da vida máxima. Cada método imprime
+          uma frase dizendo o que aconteceu e quanto de vida restou.
+        </p>
+        <p>
+          Rode o código inicial antes de completar: a cura passa de 80 e vai
+          para 85, porque o limite ainda não existe. É esse o bug que você
+          vai consertar.
+        </p>
+
+        <p><strong>Exemplo de execução:</strong></p>
+        <pre><code>Arya levou 25 de dano. Vida: 55 de 80.
+Arya se curou em 30. Vida: 80 de 80.</code></pre>
+
+        <details class="dica">
+          <summary>Ver dica</summary>
+          <p>
+            Guarde a vida máxima como um atributo próprio no
+            <code>__init__</code> (<code>self.vida_maxima</code>), senão o
+            método <code>curar</code> não tem com o que comparar.
+          </p>
+        </details>
+
+        <div class="editor-python" data-editor-python>
+          <label for="codigo-metodos-que-mudam">Seu código:</label>
+          <textarea id="codigo-metodos-que-mudam" class="editor-python__codigo" rows="28">class Heroi:
+    """Representa um personagem jogável do nosso jogo."""
+
+    def __init__(self, nome, classe, vida):
+        self.nome = nome
+        self.classe = classe
+        self.vida = vida
+        self.vida_maxima = vida
+
+    def receber_dano(self, quantidade):
+        self.vida = self.vida - quantidade
+
+        if self.vida < 0:
+            self.vida = 0
+
+        print(self.nome + " levou " + str(quantidade) + " de dano. Vida: " + str(self.vida) + " de " + str(self.vida_maxima) + ".")
+
+    def curar(self, quantidade):
+        self.vida = self.vida + quantidade
+
+        # Não deixe a vida passar de self.vida_maxima.
+
+        print(self.nome + " se curou em " + str(quantidade) + ". Vida: " + str(self.vida) + " de " + str(self.vida_maxima) + ".")
+
+
+arya = Heroi("Arya", "ladina", 80)
+arya.receber_dano(25)
+arya.curar(30)</textarea>
+          <button type="button" class="editor-python__executar">▶ Executar</button>
+          <div class="editor-python__saida" aria-live="polite"></div>
+        </div>
+
+        <p class="bloco-feedback" data-assunto="Aula 08 - Exercicio Metodos Que Mudam o Objeto">
+          Alguma dúvida ou quer comentar sobre este exercício?
+          <a class="bloco-feedback__link" href="#">Envie um e-mail</a>
+          (no assunto que abrir, acrescente seu nome depois do nome do
+          exercício) — ou copie o endereço diretamente:
+          <strong class="bloco-feedback__endereco"></strong>
+        </p>
+      </section>
+
+      <section aria-labelledby="titulo-exercicio-muitos-objetos">
+        <h3 id="titulo-exercicio-muitos-objetos">
+          Exercício 3 — Muitos objetos, uma classe só
+        </h3>
+        <p class="metadados-do-exercicio">
+          <span class="etiqueta-nivel etiqueta-nivel--essencial">ESSENCIAL</span>
+          · várias instâncias · arquivo sugerido:
+          <span class="arquivo-sugerido">exercicio_03_muitos_objetos.py</span>
+        </p>
+        <p>
+          Crie três heróis diferentes a partir da mesma classe, guarde-os em
+          uma lista e percorra com <code>for</code> chamando
+          <code>apresentar()</code> em cada um. Depois, aplique dano em
+          apenas um deles e apresente os três de novo, para ver que só
+          aquele mudou.
+        </p>
+
+        <details class="dica">
+          <summary>Ver dica</summary>
+          <p>
+            Esse é o pulo do gato da aula. A classe é a receita; cada objeto
+            tem a própria cópia dos atributos e vive a própria vida.
+          </p>
+        </details>
+
+        <div class="editor-python" data-editor-python>
+          <label for="codigo-muitos-objetos">Seu código:</label>
+          <textarea id="codigo-muitos-objetos" class="editor-python__codigo" rows="26">class Heroi:
+    """Representa um personagem jogável do nosso jogo."""
+
+    def __init__(self, nome, classe, vida):
+        self.nome = nome
+        self.classe = classe
+        self.vida = vida
+
+    def apresentar(self):
+        print(self.nome + ", da classe " + self.classe + ", com " + str(self.vida) + " pontos de vida.")
+
+    def receber_dano(self, quantidade):
+        self.vida = self.vida - quantidade
+
+
+party = [
+    Heroi("Arya", "ladina", 80),
+    Heroi("Kael", "guerreiro", 120),
+    Heroi("Noa", "maga", 60),
+]
+
+print("A party inteira:")
+for heroi in party:
+    heroi.apresentar()
+
+# Aplique dano em apenas um dos heróis (por exemplo, party[1]).
+
+# Apresente os três de novo e repare que só um deles mudou.</textarea>
+          <button type="button" class="editor-python__executar">▶ Executar</button>
+          <div class="editor-python__saida" aria-live="polite"></div>
+        </div>
+
+        <p class="bloco-feedback" data-assunto="Aula 08 - Exercicio Muitos Objetos Uma Classe So">
+          Alguma dúvida ou quer comentar sobre este exercício?
+          <a class="bloco-feedback__link" href="#">Envie um e-mail</a>
+          (no assunto que abrir, acrescente seu nome depois do nome do
+          exercício) — ou copie o endereço diretamente:
+          <strong class="bloco-feedback__endereco"></strong>
+        </p>
+      </section>
+    </section>
+
+    <section aria-labelledby="titulo-exercicios-pratica">
+      <h2 id="titulo-exercicios-pratica">Exercícios de prática</h2>
+      <p>
+        Dez exercícios curtos, em ordem crescente de dificuldade, para
+        praticar mais o conteúdo desta aula. Cada um abre em uma caixa
+        recolhida — clique ou dê Enter no título para abrir.
+      </p>
+
+      <nav class="sumario-de-exercicios" aria-label="Sumário dos exercícios de prática">
+        <p>Ir direto para:</p>
+        <ol>
+          <li><a href="#exercicio-classe-inimigo">Classe Inimigo (fácil)</a></li>
+          <li><a href="#exercicio-valor-padrao-no-init">Valor padrão no __init__ (fácil)</a></li>
+          <li><a href="#exercicio-item-da-loja">Item da loja (fácil)</a></li>
+          <li><a href="#exercicio-metodo-que-devolve">Método que devolve valor (fácil)</a></li>
+          <li><a href="#exercicio-horda-de-objetos">Uma horda de objetos (médio)</a></li>
+          <li><a href="#exercicio-dado-de-rpg">Dado de RPG como classe (médio)</a></li>
+          <li><a href="#exercicio-inventario-com-lista">Inventário com lista dentro (médio)</a></li>
+          <li><a href="#exercicio-nave-do-jogador">Nave do jogador (médio)</a></li>
+          <li><a href="#exercicio-duelo-entre-objetos">Duelo entre dois objetos (médio)</a></li>
+          <li><a href="#exercicio-alienigena-que-se-apresenta">Alienígena que se apresenta (avançado)</a></li>
+        </ol>
+      </nav>
+
+      <details class="exercicio-de-pratica" id="exercicio-classe-inimigo">
+        <summary>
+          1. Classe Inimigo
+          <span class="etiqueta-nivel etiqueta-nivel--facil">FÁCIL</span>
+        </summary>
+        <p class="metadados-do-exercicio">
+          <code>class</code> + <code>__init__</code> · arquivo sugerido:
+          <span class="arquivo-sugerido">exercicio_04_classe_inimigo.py</span>
+        </p>
+        <p>
+          Crie a classe <code>InimigoSimples</code>, com nome e pontos de
+          vida, e um método <code>rugir(self)</code> que imprime o grito
+          dele. Crie dois inimigos diferentes e faça os dois rugirem.
+        </p>
+
+        <details class="dica">
+          <summary>Ver dica</summary>
+          <p>
+            O nome da classe vai em PascalCase
+            (<code>InimigoSimples</code>), diferente de variáveis e funções,
+            que vão em snake_case.
+          </p>
+        </details>
+
+        <div class="editor-python" data-editor-python>
+          <label for="codigo-classe-inimigo">Seu código:</label>
+          <textarea id="codigo-classe-inimigo" class="editor-python__codigo" rows="15">class InimigoSimples:
+    """Representa um inimigo básico do jogo."""
+
+    def __init__(self, nome, vida):
+        self.nome = nome
+        self.vida = vida
+
+    def rugir(self):
+        print(self.nome + " solta um rugido e avança!")
+
+
+goblin = InimigoSimples("Goblin", 20)
+goblin.rugir()
+
+# Crie um segundo inimigo, diferente, e faça ele rugir também.</textarea>
+          <button type="button" class="editor-python__executar">▶ Executar</button>
+          <div class="editor-python__saida" aria-live="polite"></div>
+        </div>
+      </details>
+
+      <details class="exercicio-de-pratica" id="exercicio-valor-padrao-no-init">
+        <summary>
+          2. Valor padrão no <code>__init__</code>
+          <span class="etiqueta-nivel etiqueta-nivel--facil">FÁCIL</span>
+        </summary>
+        <p class="metadados-do-exercicio">
+          parâmetro padrão · arquivo sugerido:
+          <span class="arquivo-sugerido">exercicio_05_valor_padrao_no_init.py</span>
+        </p>
+        <p>
+          Crie a classe <code>Aventureiro</code> em que
+          <code>vida=100</code> é valor padrão. Crie um aventureiro sem
+          informar a vida e outro informando 50. Imprima os dois.
+        </p>
+
+        <details class="dica">
+          <summary>Ver dica</summary>
+          <p>
+            Vale a mesma regra da Aula 7: o parâmetro com valor padrão vem
+            depois dos que não têm.
+          </p>
+        </details>
+
+        <div class="editor-python" data-editor-python>
+          <label for="codigo-valor-padrao-no-init">Seu código:</label>
+          <textarea id="codigo-valor-padrao-no-init" class="editor-python__codigo" rows="15">class Aventureiro:
+    """Representa alguém que entra na masmorra, com vida padrão de 100."""
+
+    def __init__(self, nome, vida=100):
+        self.nome = nome
+        self.vida = vida
+
+    def apresentar(self):
+        print(self.nome + " entra na masmorra com " + str(self.vida) + " pontos de vida.")
+
+
+novato = Aventureiro("Noa")
+novato.apresentar()
+
+# Crie um segundo aventureiro informando vida=50 e apresente ele também.</textarea>
+          <button type="button" class="editor-python__executar">▶ Executar</button>
+          <div class="editor-python__saida" aria-live="polite"></div>
+        </div>
+      </details>
+
+      <details class="exercicio-de-pratica" id="exercicio-item-da-loja">
+        <summary>
+          3. Item da loja
+          <span class="etiqueta-nivel etiqueta-nivel--facil">FÁCIL</span>
+        </summary>
+        <p class="metadados-do-exercicio">
+          atributos + método que descreve · arquivo sugerido:
+          <span class="arquivo-sugerido">exercicio_06_item_da_loja.py</span>
+        </p>
+        <p>
+          Crie a classe <code>ItemDaLoja</code>, com nome, preço e
+          descrição, e um método <code>mostrar_na_vitrine(self)</code> que
+          imprime tudo em frases completas. Crie três itens e mostre os
+          três.
+        </p>
+
+        <details class="dica">
+          <summary>Ver dica</summary>
+          <p>
+            Um método pode usar quantos atributos quiser — todos ficam
+            disponíveis através do <code>self</code>.
+          </p>
+        </details>
+
+        <div class="editor-python" data-editor-python>
+          <label for="codigo-item-da-loja">Seu código:</label>
+          <textarea id="codigo-item-da-loja" class="editor-python__codigo" rows="18">class ItemDaLoja:
+    """Representa um item à venda na loja do jogo."""
+
+    def __init__(self, nome, preco, descricao):
+        self.nome = nome
+        self.preco = preco
+        self.descricao = descricao
+
+    def mostrar_na_vitrine(self):
+        print(self.nome + " custa " + str(self.preco) + " moedas.")
+        # Imprima também a descrição, em outra linha.
+
+
+espada = ItemDaLoja("Espada curta", 50, "Leve e rápida, boa para quem prefere velocidade.")
+espada.mostrar_na_vitrine()
+
+# Crie outros dois itens e mostre os três na vitrine.</textarea>
+          <button type="button" class="editor-python__executar">▶ Executar</button>
+          <div class="editor-python__saida" aria-live="polite"></div>
+        </div>
+      </details>
+
+      <details class="exercicio-de-pratica" id="exercicio-metodo-que-devolve">
+        <summary>
+          4. Método que devolve valor
+          <span class="etiqueta-nivel etiqueta-nivel--facil">FÁCIL</span>
+        </summary>
+        <p class="metadados-do-exercicio">
+          método + <code>return</code> · arquivo sugerido:
+          <span class="arquivo-sugerido">exercicio_07_metodo_que_devolve.py</span>
+        </p>
+        <p>
+          Crie a classe <code>Monstro</code> com um método
+          <code>esta_vivo(self)</code> que devolve <code>True</code> ou
+          <code>False</code>, sem imprimir nada. Use o retorno dentro de um
+          <code>if</code>, fora da classe, para decidir a mensagem.
+        </p>
+
+        <details class="dica">
+          <summary>Ver dica</summary>
+          <p>
+            Vale o que vocês viram na Aula 7:
+            <code>return self.vida > 0</code> já devolve o booleano direto.
+          </p>
+        </details>
+
+        <div class="editor-python" data-editor-python>
+          <label for="codigo-metodo-que-devolve">Seu código:</label>
+          <textarea id="codigo-metodo-que-devolve" class="editor-python__codigo" rows="17">class Monstro:
+    """Representa um monstro, que pode estar vivo ou derrotado."""
+
+    def __init__(self, nome, vida):
+        self.nome = nome
+        self.vida = vida
+
+    def esta_vivo(self):
+        """Devolve True se o monstro ainda tem vida, e False se não tem."""
+        return self.vida > 0
+
+
+troll = Monstro("Troll da ponte", 0)
+
+if troll.esta_vivo():
+    print(troll.nome + " continua de pé e bloqueia a passagem.")
+# Escreva aqui o else, avisando que o caminho está livre.</textarea>
+          <button type="button" class="editor-python__executar">▶ Executar</button>
+          <div class="editor-python__saida" aria-live="polite"></div>
+        </div>
+      </details>
+
+      <details class="exercicio-de-pratica" id="exercicio-horda-de-objetos">
+        <summary>
+          5. Uma horda de objetos
+          <span class="etiqueta-nivel etiqueta-nivel--medio">MÉDIO</span>
+        </summary>
+        <p class="metadados-do-exercicio">
+          lista de objetos + <code>for</code> · arquivo sugerido:
+          <span class="arquivo-sugerido">exercicio_08_uma_horda_de_objetos.py</span>
+        </p>
+        <p>
+          Crie cinco inimigos com vida sorteada por
+          <code>random.randint()</code>, guarde numa lista e percorra com
+          <code>for</code>, imprimindo a ficha de cada um. No fim, conte
+          quantos têm vida acima de 50.
+        </p>
+
+        <details class="dica">
+          <summary>Ver dica</summary>
+          <p>
+            Uma lista pode guardar objetos do mesmo jeito que guarda números
+            ou textos. Dentro do <code>for</code>, cada item é um objeto
+            inteiro.
+          </p>
+        </details>
+
+        <div class="editor-python" data-editor-python>
+          <label for="codigo-horda-de-objetos">Seu código:</label>
+          <textarea id="codigo-horda-de-objetos" class="editor-python__codigo" rows="23">import random
+
+
+class InimigoDaHorda:
+    """Representa um inimigo da horda, com vida sorteada."""
+
+    def __init__(self, nome, vida):
+        self.nome = nome
+        self.vida = vida
+
+    def apresentar(self):
+        print(self.nome + " aparece com " + str(self.vida) + " pontos de vida.")
+
+
+horda = []
+for numero in range(5):
+    vida_sorteada = random.randint(10, 100)
+    horda.append(InimigoDaHorda("Inimigo " + str(numero + 1), vida_sorteada))
+
+for inimigo in horda:
+    inimigo.apresentar()
+
+# Conte quantos inimigos da horda têm vida acima de 50 e imprima o total.</textarea>
+          <button type="button" class="editor-python__executar">▶ Executar</button>
+          <div class="editor-python__saida" aria-live="polite"></div>
+        </div>
+      </details>
+
+      <details class="exercicio-de-pratica" id="exercicio-dado-de-rpg">
+        <summary>
+          6. Dado de RPG como classe
+          <span class="etiqueta-nivel etiqueta-nivel--medio">MÉDIO</span>
+        </summary>
+        <p class="metadados-do-exercicio">
+          método + <code>random</code> · arquivo sugerido:
+          <span class="arquivo-sugerido">exercicio_09_dado_de_rpg.py</span>
+        </p>
+        <p>
+          Crie a classe <code>DadoDeRpg</code>, que recebe o número de lados
+          no <code>__init__</code> (padrão 6) e tem um método
+          <code>rolar(self)</code> devolvendo um sorteio. Crie um dado de 6 e
+          um de 20 lados e role cada um três vezes.
+        </p>
+
+        <details class="dica">
+          <summary>Ver dica</summary>
+          <p>
+            O <code>import random</code> fica no topo do arquivo, fora da
+            classe.
+          </p>
+        </details>
+
+        <div class="editor-python" data-editor-python>
+          <label for="codigo-dado-de-rpg">Seu código:</label>
+          <textarea id="codigo-dado-de-rpg" class="editor-python__codigo" rows="19">import random
+
+
+class DadoDeRpg:
+    """Representa um dado de RPG com a quantidade de lados escolhida."""
+
+    def __init__(self, lados=6):
+        self.lados = lados
+
+    def rolar(self):
+        """Devolve um número sorteado de 1 até a quantidade de lados."""
+        return random.randint(1, self.lados)
+
+
+dado_comum = DadoDeRpg()
+print("Dado de 6 lados: " + str(dado_comum.rolar()))
+
+# Role o dado comum mais duas vezes.
+
+# Crie um dado de 20 lados e role ele três vezes.</textarea>
+          <button type="button" class="editor-python__executar">▶ Executar</button>
+          <div class="editor-python__saida" aria-live="polite"></div>
+        </div>
+      </details>
+
+      <details class="exercicio-de-pratica" id="exercicio-inventario-com-lista">
+        <summary>
+          7. Inventário com lista dentro
+          <span class="etiqueta-nivel etiqueta-nivel--medio">MÉDIO</span>
+        </summary>
+        <p class="metadados-do-exercicio">
+          atributo que é lista · arquivo sugerido:
+          <span class="arquivo-sugerido">exercicio_10_inventario_com_lista.py</span>
+        </p>
+        <p>
+          Crie a classe <code>Mochila</code>, cujo <code>__init__</code> cria
+          uma lista vazia de itens, com os métodos
+          <code>guardar(self, item)</code>,
+          <code>descartar(self, item)</code> e <code>listar(self)</code>.
+          Guarde três itens, descarte um e liste o que sobrou.
+        </p>
+
+        <details class="dica">
+          <summary>Ver dica</summary>
+          <p>
+            <code>self.itens = []</code> no <code>__init__</code>, e os
+            métodos mexem nessa lista com <code>append()</code> e
+            <code>remove()</code>.
+          </p>
+        </details>
+
+        <div class="editor-python" data-editor-python>
+          <label for="codigo-inventario-com-lista">Seu código:</label>
+          <textarea id="codigo-inventario-com-lista" class="editor-python__codigo" rows="24">class Mochila:
+    """Guarda os itens que o personagem está carregando."""
+
+    def __init__(self):
+        self.itens = []
+
+    def guardar(self, item):
+        self.itens.append(item)
+        print(item + " foi guardado na mochila.")
+
+    def descartar(self, item):
+        self.itens.remove(item)
+        # Avise, em frase completa, qual item saiu da mochila.
+
+    def listar(self):
+        print("Na mochila você tem:")
+        for item in self.itens:
+            print("- " + item)
+
+
+mochila = Mochila()
+mochila.guardar("corda")
+
+# Guarde outros dois itens, descarte um deles e liste o que sobrou.</textarea>
+          <button type="button" class="editor-python__executar">▶ Executar</button>
+          <div class="editor-python__saida" aria-live="polite"></div>
+        </div>
+      </details>
+
+      <details class="exercicio-de-pratica" id="exercicio-nave-do-jogador">
+        <summary>
+          8. Nave do jogador
+          <span class="etiqueta-nivel etiqueta-nivel--medio">MÉDIO</span>
+        </summary>
+        <p class="metadados-do-exercicio">
+          ponte com o jogo · arquivo sugerido:
+          <span class="arquivo-sugerido">exercicio_11_nave_do_jogador.py</span>
+        </p>
+        <p>
+          Crie a classe <code>NaveDoJogador</code>, com
+          <code>posicao_x</code> começando em 0 e os métodos
+          <code>mover_esquerda(self)</code> e
+          <code>mover_direita(self)</code>, que mudam a posição de 10 em 10
+          sem deixar sair dos limites da tela (0 a 100). Cada movimento
+          imprime a posição nova em frase completa. Mova várias vezes,
+          inclusive tentando passar do limite.
+        </p>
+
+        <details class="dica">
+          <summary>Ver dica</summary>
+          <p>
+            Essa é, em miniatura, a classe que vocês vão escrever de verdade
+            na Aula 10. A diferença é que lá a posição vira pixel na tela.
+          </p>
+        </details>
+
+        <div class="editor-python" data-editor-python>
+          <label for="codigo-nave-do-jogador">Seu código:</label>
+          <textarea id="codigo-nave-do-jogador" class="editor-python__codigo" rows="24">class NaveDoJogador:
+    """Representa a nave do jogador, que anda na horizontal."""
+
+    def __init__(self):
+        self.posicao_x = 0
+
+    def mover_direita(self):
+        self.posicao_x = self.posicao_x + 10
+
+        if self.posicao_x > 100:
+            self.posicao_x = 100
+
+        print("A nave foi para a direita. Posição: " + str(self.posicao_x) + " de 100.")
+
+    def mover_esquerda(self):
+        self.posicao_x = self.posicao_x - 10
+
+        # Não deixe a posição ficar menor que 0.
+
+        print("A nave foi para a esquerda. Posição: " + str(self.posicao_x) + " de 100.")
+
+
+nave = NaveDoJogador()
+nave.mover_direita()
+nave.mover_esquerda()
+
+# Mova a nave várias vezes para a esquerda e veja se ela para no 0.</textarea>
+          <button type="button" class="editor-python__executar">▶ Executar</button>
+          <div class="editor-python__saida" aria-live="polite"></div>
+        </div>
+      </details>
+
+      <details class="exercicio-de-pratica" id="exercicio-duelo-entre-objetos">
+        <summary>
+          9. Duelo entre dois objetos
+          <span class="etiqueta-nivel etiqueta-nivel--medio">MÉDIO</span>
+        </summary>
+        <p class="metadados-do-exercicio">
+          objetos interagindo + <code>while</code> · arquivo sugerido:
+          <span class="arquivo-sugerido">exercicio_12_duelo_entre_objetos.py</span>
+        </p>
+        <p>
+          Dois objetos <code>Lutador</code> trocando golpes em um
+          <code>while</code>, enquanto os dois estiverem vivos. A cada
+          turno, o método <code>atacar(self, alvo)</code> sorteia o dano e
+          chama <code>alvo.receber_dano(dano)</code>. Narre cada turno em
+          frase completa e anuncie o vencedor.
+        </p>
+
+        <details class="dica">
+          <summary>Ver dica</summary>
+          <p>
+            Um objeto pode receber outro objeto como argumento — repare que
+            <code>alvo</code> é um <code>Lutador</code> inteiro, e dá para
+            chamar os métodos dele de dentro do método do outro. A condição
+            de parada do laço já vem escrita: cuidado para não apagar.
+          </p>
+        </details>
+
+        <div class="editor-python" data-editor-python>
+          <label for="codigo-duelo-entre-objetos">Seu código:</label>
+          <textarea id="codigo-duelo-entre-objetos" class="editor-python__codigo" rows="33">import random
+
+
+class Lutador:
+    """Representa um lutador do duelo."""
+
+    def __init__(self, nome, vida):
+        self.nome = nome
+        self.vida = vida
+
+    def esta_vivo(self):
+        """Devolve True se o lutador ainda tem vida."""
+        return self.vida > 0
+
+    def receber_dano(self, quantidade):
+        self.vida = self.vida - quantidade
+
+        if self.vida < 0:
+            self.vida = 0
+
+    def atacar(self, alvo):
+        dano = random.randint(5, 15)
+        alvo.receber_dano(dano)
+        print(self.nome + " acerta " + alvo.nome + " com " + str(dano) + " de dano. " + alvo.nome + " fica com " + str(alvo.vida) + " de vida.")
+
+
+primeiro = Lutador("Arya", 60)
+segundo = Lutador("Kael", 60)
+
+while primeiro.esta_vivo() and segundo.esta_vivo():
+    primeiro.atacar(segundo)
+
+    if segundo.esta_vivo():
+        segundo.atacar(primeiro)
+
+# Depois do laço, anuncie o vencedor em frase completa.</textarea>
+          <button type="button" class="editor-python__executar">▶ Executar</button>
+          <div class="editor-python__saida" aria-live="polite"></div>
+        </div>
+      </details>
+
+      <details class="exercicio-de-pratica" id="exercicio-alienigena-que-se-apresenta">
+        <summary>
+          10. Alienígena que se apresenta
+          <span class="etiqueta-nivel etiqueta-nivel--avancado">AVANÇADO</span>
+        </summary>
+        <p class="metadados-do-exercicio">
+          tudo junto · arquivo sugerido:
+          <span class="arquivo-sugerido">exercicio_13_alienigena_que_se_apresenta.py</span>
+        </p>
+        <p>
+          Crie a classe <code>Alienigena</code>, com cor, pontos, posição e
+          um atributo <code>modo_acessivel</code> (padrão
+          <code>True</code>). Um método <code>narrar(self)</code> que, com o
+          modo ligado, devolve uma frase completa descrevendo o alienígena e
+          onde ele está; com o modo desligado, devolve a versão curta e
+          visual. Crie uma frota de alienígenas com cores sorteadas, guarde
+          numa lista e narre todos nos dois modos, para comparar.
+        </p>
+
+        <p><strong>Exemplo de execução (modo ligado):</strong></p>
+        <pre><code>Alienígena verde na posição 3, valendo 5 pontos.</code></pre>
+
+        <details class="dica">
+          <summary>Ver dica</summary>
+          <p>
+            Este exercício é o rascunho do que vocês vão construir nas aulas
+            11 e 13. Guarde o arquivo — vai ser útil reler ele lá na frente.
+          </p>
+        </details>
+
+        <div class="editor-python" data-editor-python>
+          <label for="codigo-alienigena-que-se-apresenta">Seu código:</label>
+          <textarea id="codigo-alienigena-que-se-apresenta" class="editor-python__codigo" rows="31">import random
+
+
+class Alienigena:
+    """Representa um alienígena da frota, que sabe se descrever."""
+
+    def __init__(self, cor, pontos, posicao, modo_acessivel=True):
+        self.cor = cor
+        self.pontos = pontos
+        self.posicao = posicao
+        self.modo_acessivel = modo_acessivel
+
+    def narrar(self):
+        """Devolve a descrição do alienígena, de acordo com o modo escolhido."""
+        if self.modo_acessivel:
+            return "Alienígena " + self.cor + " na posição " + str(self.posicao) + ", valendo " + str(self.pontos) + " pontos."
+
+        # Devolva aqui a versão curta e visual, por exemplo "verde [3] 5pt".
+        return "..."
+
+
+cores = ["verde", "roxo", "azul"]
+frota = []
+
+for numero in range(4):
+    cor_sorteada = random.choice(cores)
+    frota.append(Alienigena(cor_sorteada, 5, numero + 1))
+
+print("Modo acessível ligado:")
+for alienigena in frota:
+    print(alienigena.narrar())
+
+# Agora desligue o modo acessível de todos (alienigena.modo_acessivel = False)
+# e narre a frota de novo, para comparar as duas versões.</textarea>
+          <button type="button" class="editor-python__executar">▶ Executar</button>
+          <div class="editor-python__saida" aria-live="polite"></div>
+        </div>
+      </details>
+
+      <p class="bloco-feedback" data-assunto="Aula 08 - Exercicios de Pratica">
+        Alguma dúvida ou quer comentar sobre algum destes exercícios de
+        prática?
+        <a class="bloco-feedback__link" href="#">Envie um e-mail</a>
+        (no assunto que abrir, acrescente seu nome e diga qual exercício) —
+        ou copie o endereço diretamente:
+        <strong class="bloco-feedback__endereco"></strong>
+      </p>
+    </section>
+
+    <section aria-labelledby="titulo-desafio">
+      <h2 id="titulo-desafio">
+        Desafio da semana — Modele uma coisa do mundo real
+      </h2>
+
+      <p>
+        <strong>Escreva e teste este desafio no Thonny.</strong>
+      </p>
+
+      <h3>O que você vai construir</h3>
+      <p>
+        Escolha qualquer coisa do mundo real que te interesse e transforme em
+        classe. Pode ser um personagem de um jogo que você gosta, uma
+        bicicleta, um pet, um celular, uma música, uma carta de baralho, um
+        ônibus, um instrumento musical — a escolha é sua de propósito.
+        Depois, crie pelo menos três objetos diferentes a partir dessa classe
+        e mostre cada um funcionando.
+      </p>
+
+      <h3>Por que isso é interessante</h3>
+      <p>
+        Modelar é a parte da programação que mais parece com desenhar. Você
+        olha para uma coisa do mundo e decide o que importa guardar (os
+        atributos) e o que ela sabe fazer (os métodos). Duas pessoas
+        modelando a mesma coisa chegam a classes diferentes, e as duas podem
+        estar certas — depende do que o programa precisa.
+      </p>
+      <p>
+        É exatamente essa decisão que vocês vão tomar na Aula 10, ao decidir
+        o que a nave do jogo precisa saber sobre si mesma.
+      </p>
+
+      <h3>Requisitos mínimos</h3>
+      <ol>
+        <li>
+          Uma classe com nome em PascalCase e um <code>__init__</code> que
+          receba pelo menos três atributos.
+        </li>
+        <li>
+          Pelo menos dois métodos, sendo que um deles precisa mudar algum
+          atributo do objeto (como o <code>receber_dano</code> mudou a
+          vida).
+        </li>
+        <li>
+          Pelo menos um método que use <code>return</code> em vez de só
+          imprimir.
+        </li>
+        <li>Criar no mínimo três objetos diferentes da mesma classe.</li>
+        <li>
+          Guardar os três em uma lista e percorrer com <code>for</code>,
+          mostrando cada um.
+        </li>
+        <li>
+          Uma docstring de uma linha na classe, dizendo o que ela
+          representa.
+        </li>
+        <li>
+          Todas as mensagens precisam fazer sentido ouvidas em voz alta.
+        </li>
+      </ol>
+
+      <h3>Exemplo de execução</h3>
+      <p>
+        O exemplo abaixo usa uma classe que não aparece em nenhum exercício,
+        de propósito: é para você ver o formato sem copiar a ideia.
+      </p>
+      <pre><code>class CartaDeBaralho:
+    """Representa uma carta de baralho que pode estar virada ou escondida."""
+
+    def __init__(self, valor, naipe, virada=False):
+        self.valor = valor
+        self.naipe = naipe
+        self.virada = virada
+
+    def virar(self):
+        self.virada = True
+        print("A carta foi virada: " + self.descrever() + ".")
+
+    def descrever(self):
+        """Devolve o nome da carta, ou avisa que ela está escondida."""
+        if self.virada:
+            return self.valor + " de " + self.naipe
+
+        return "uma carta virada para baixo"
+
+
+mao = [
+    CartaDeBaralho("Ás", "espadas"),
+    CartaDeBaralho("7", "copas"),
+    CartaDeBaralho("Rei", "paus"),
+]
+
+print("Sua mão tem 3 cartas:")
+for carta in mao:
+    print("- " + carta.descrever())
+
+mao[0].virar()</code></pre>
+      <p>E a saída desse programa:</p>
+      <pre><code>Sua mão tem 3 cartas:
+- uma carta virada para baixo
+- uma carta virada para baixo
+- uma carta virada para baixo
+A carta foi virada: Ás de espadas.</code></pre>
+
+      <h3>Vá além (opcional)</h3>
+      <ul>
+        <li>Acrescentar um atributo com valor padrão.</li>
+        <li>
+          Criar um método que receba outro objeto da mesma classe como
+          argumento e compare os dois.
+        </li>
+        <li>
+          Guardar os objetos num dicionário em vez de numa lista, usando o
+          nome como chave.
+        </li>
+        <li>
+          Sortear qual objeto aparece com <code>random.choice()</code>.
+        </li>
+        <li>
+          Separar a classe num arquivo próprio e importar no principal, como
+          vocês fizeram na Aula 7.
+        </li>
+      </ul>
+
+      <h3>Como entregar</h3>
+      <p>
+        Arquivo
+        <span class="arquivo-sugerido">desafio_08_minha_classe.py</span>, no
+        repositório do curso, pelo GitHub web (Add file → Upload files).
+      </p>
+
+      <h3>Checklist de conclusão</h3>
+      <ul>
+        <li>
+          A classe tem <code>__init__</code> com pelo menos três atributos.
+        </li>
+        <li>
+          Tem pelo menos dois métodos, e um deles altera o objeto.
+        </li>
+        <li>Pelo menos um método usa <code>return</code>.</li>
+        <li>Existem três objetos diferentes e independentes.</li>
+        <li>A lista é percorrida com <code>for</code>.</li>
+        <li>A classe tem docstring.</li>
+        <li>Rodou sem erro do começo ao fim.</li>
+        <li>As mensagens funcionam ouvidas em voz alta.</li>
+        <li>Está publicado no GitHub.</li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="titulo-pesquisa">
+      <h2 id="titulo-pesquisa">Pesquisa da semana</h2>
+      <p>
+        Descubra o que é <strong>herança</strong> em Programação Orientada a
+        Objetos — a ideia de uma classe aproveitar o que outra já tem. Não
+        precisa usar no desafio: venha na próxima aula sabendo dizer, em uma
+        frase, para que serve.
+      </p>
+      <p>
+        É isso que vai permitir, mais pra frente, ter vários tipos de
+        alienígena sem reescrever tudo de novo.
+      </p>
+      <p>
+        Ponto de partida:
+        <a href="https://docs.python.org/pt-br/3.14/tutorial/classes.html#inheritance">
+          Tutorial de Python — Herança
+        </a>
+      </p>
+    </section>
+
+    <section aria-labelledby="titulo-o-que-vem-pela-frente">
+      <h2 id="titulo-o-que-vem-pela-frente">O que vem pela frente</h2>
+      <p>
+        Chegamos ao fim do bloco de Python geral. A partir da Aula 9 o curso
+        muda de formato: sai o shell de texto, entra uma janela de verdade,
+        com o pygame-ce. As próximas sete aulas constroem, passo a passo, um
+        jogo chamado <strong>Invasão Alienígena</strong> — inspirado no
+        clássico Space Invaders.
+      </p>
+      <p>
+        E tudo que vocês aprenderam até aqui continua valendo. A diferença é
+        que agora as listas guardam alienígenas, os <code>if</code> decidem
+        colisões, os dicionários guardam as configurações do jogo e as
+        classes viram a nave e os inimigos. Nada do que vocês viram nas
+        aulas 1 a 8 vai ser jogado fora — pelo contrário, é tudo isso junto,
+        de uma vez.
+      </p>
+      <p>
+        O jogo nasce acessível, não acessível depois. Desde a primeira
+        janela, a ideia é que ele possa ser jogado por uma pessoa sem visão:
+        som indicando de que lado está o inimigo mais próximo, narração por
+        voz dos acontecimentos importantes, e o modo de acessibilidade
+        ligado por padrão, com botão e tecla de atalho para desligar. Isso
+        vai sendo construído aos poucos, aula a aula — não é um extra colado
+        no fim.
+      </p>
+      <p>
+        Um aviso prático: a partir da Aula 9, os exercícios não rodam mais no
+        editor deste site. O pygame abre uma janela de verdade no
+        computador, e é no Thonny que o trabalho acontece. O site continua
+        sendo o lugar dos materiais, dos enunciados e dos desafios.
+      </p>
+      <p>
+        Na Aula 9 vocês também vão instalar o pygame-ce dentro de um
+        ambiente virtual pelo Thonny — aquilo que a pílula da Aula 7
+        explicou em teoria, agora na prática. Até lá!
+      </p>
+    </section>
+
+    <section
+      class="nota-de-acessibilidade"
+      aria-labelledby="titulo-nota-acessibilidade"
+    >
+      <h2 id="titulo-nota-acessibilidade">Nota de acessibilidade</h2>
+      <p>
+        Esta aula tem um detalhe prático para quem usa leitor de tela. O
+        <code>__init__</code> se escreve com dois underscores de cada lado, e
+        muitos leitores de tela ou não anunciam o underscore, ou anunciam
+        todos seguidos — fica difícil saber se são um ou dois só de ouvido.
+        Duas saídas: no Thonny, aumentar o nível de verbosidade de pontuação
+        do Narrador enquanto estiver escrevendo código, ou usar o
+        autocompletar do editor em vez de digitar o nome à mão.
+      </p>
+      <p>
+        Vale também saber o apelido que a comunidade usa: programadores
+        chamam isso de <strong>"dunder init"</strong> (de
+        <em>double underscore</em>). É assim que você vai ouvir falar em
+        vídeos e tutoriais, e é bem mais fácil de dizer em voz alta do que
+        "underline underline init underline underline".
+      </p>
+      <p>
+        Mantenha também a prática da Aula 7: deixe os métodos que calculam
+        separados do método que fala com o jogador. Uma classe que tem um
+        método <code>narrar()</code> concentra em um lugar só todas as
+        mensagens do objeto — é exatamente o que vai facilitar a vida de
+        vocês nas aulas 10 a 13.
+      </p>
+    </section>
+
+    <section aria-labelledby="titulo-continue-estudando">
+      <h2 id="titulo-continue-estudando">Continue estudando</h2>
+      <ul>
+        <li>
+          <a href="https://docs.python.org/pt-br/3.14/tutorial/classes.html">
+            Tutorial de Python — Classes
+          </a>
+        </li>
+        <li>
+          <a href="https://peps.python.org/pep-0008/#class-names">
+            PEP 8 — Nomes de classes
+          </a>
+        </li>
+        <li>
+          <a href="http://programarcadegames.com/index.php?lang=pt-br">
+            Program Arcade Games — curso gratuito de Python com jogos
+          </a>
+        </li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="rodape-do-site">
+    <p>
+      <a href="https://github.com/GaburaDigital/curso-python-jogos-acessibilidade">
+        Repositório do site no GitHub
+      </a>
+    </p>
+    <p>
+      Dúvidas ou contato:
+      <a class="contato-do-professor" href="#"></a>
+    </p>
+  </footer>
+
+  <script src="../../scripts/endereco-professor.js" defer></script>
+  <script src="../../scripts/editor-python.js" defer></script>
+</body>
+</html>
